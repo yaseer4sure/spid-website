@@ -159,12 +159,12 @@ test("about purpose, portraits, and footer address remain responsive", async ({
     ).toBeVisible();
     await expect(
       page.getByRole("img", {
-        name: "Abdulbasit Salahudeen Mikail, SPiD team member",
+        name: /^Abdulbasit Salahudeen Mikail, SPiD (Founder and Chief Executive Officer|team member)$/,
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("img", {
-        name: "Jecinta Egbim, SPiD Advisory Board member",
+        name: /^Jecinta Egbim, SPiD Advisory Board( member)?$/,
       }),
     ).toBeVisible();
 

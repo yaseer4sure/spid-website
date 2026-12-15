@@ -1,19 +1,50 @@
+import { hasEdition } from "@/content/research/editions";
+import {
+  Figure,
+  RichText,
+  approvedImage,
+} from "@/components/content/CmsContent";
+import { labels } from "@/components/content/Publications";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { getInsight, getInsightMetadata } from "@/sanity/content";
+import { getInsight } from "@/sanity/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const insight = await getInsightMetadata((await params).slug);
+  const insight = await getInsight((await params).slug);
   if (!insight) return {};
+  const title = insight.seo?.metaTitle || insight.title;
+  const description = insight.seo?.metaDescription || insight.summary;
+  const url = insight.seo?.canonicalUrl || "/insights/" + insight.slug;
+  const image =
+    approvedImage(insight.seo?.openGraphImage) ||
+    approvedImage(insight.featuredImage);
+  const images = image ? [{ url: image.url, alt: image.alt }] : [];
   return {
-    title: insight.title,
-    description: insight.summary,
-    robots: insight.seo?.noIndex ? "noindex, nofollow" : undefined,
-    alternates: { canonical: `/insights/${insight.slug}` },
+    title,
+    description,
+    robots:
+      insight.seo?.noIndex || insight.seo?.noFollow
+        ? { index: !insight.seo.noIndex, follow: !insight.seo.noFollow }
+        : undefined,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title: insight.seo?.socialTitle || title,
+      description: insight.seo?.socialDescription || description,
+      url,
+      images,
+      publishedTime: insight.publishedAt,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title: insight.seo?.socialTitle || title,
+      description: insight.seo?.socialDescription || description,
+      images,
+    },
   };
 }
 
@@ -34,12 +65,14 @@ export default async function InsightPage({ params }: Props) {
       <header className="page-hero">
         <div className="container">
           <p className="eyebrow">
-            {insight.contentType.replace(/([A-Z])/g, " $1")}
+            {labels[insight.contentType] ?? insight.contentType}
           </p>
           <h1 className="h1">{insight.title}</h1>
           <p className="lead">{insight.summary}</p>
           <p>
-            By {insight.organisationAuthor} ·{" "}
+            {insight.organisationAuthor && (
+              <>By {insight.organisationAuthor} · </>
+            )}
             <time dateTime={insight.publishedAt}>
               {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(
                 new Date(insight.publishedAt),
@@ -50,25 +83,41 @@ export default async function InsightPage({ params }: Props) {
       </header>
       <article className="section">
         <div className="container prose">
-          <h2>Why local evidence matters</h2>
-          <p>
-            Participatory climate governance depends on community knowledge
-            being gathered carefully, interpreted responsibly and brought into
-            dialogue with institutions and policy processes.
-          </p>
-          <p>
-            SPiD uses this principle to connect community participation with
-            research, programme learning and policy engagement.
-          </p>
-          <h2>Connected to CPI4CG</h2>
-          <p>
-            The CPI4CG pilot uses participatory methods including household
-            surveys, focus group discussions, key informant interviews,
-            consultations, validation and evidence-based advocacy.
-          </p>
-          <ButtonLink href="/our-work/cpi4cg" variant="secondary">
-            View the CPI4CG programme
-          </ButtonLink>
+          <Figure image={insight.featuredImage} />
+          <RichText blocks={insight.body} />
+          {hasEdition(insight.slug, insight.pdf) && (
+            <ButtonLink href={"/insights/" + insight.slug + "/read"}>
+              Read online
+            </ButtonLink>
+          )}
+          {insight.pdf && (
+            <p>
+              <a
+                className="button button-primary"
+                href={
+                  insight.pdf +
+                  "?dl=" +
+                  encodeURIComponent(insight.slug) +
+                  ".pdf"
+                }
+              >
+                Download PDF
+              </a>
+            </p>
+          )}
+          {insight.relatedProgrammes?.map(
+            (programme) =>
+              programme && (
+                <p key={programme.slug}>
+                  <ButtonLink
+                    href={"/our-work/" + programme.slug}
+                    variant="secondary"
+                  >
+                    {programme.title}
+                  </ButtonLink>
+                </p>
+              ),
+          )}
         </div>
       </article>
       <section className="section mist">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PublicationFeature } from "@/components/content/PublicationFeature";
+import { Publications } from "@/components/content/Publications";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import {
   getInsightCategory,
@@ -36,7 +36,13 @@ export default async function InsightCategoryPage({
   const category = getInsightCategory(slug);
   if (!category) notFound();
   const title = "heading" in category ? category.heading : category.label;
-  const hasResearchReport = category.slug === "research-reports";
+  const filter = {
+    "research-reports": "research",
+    "community-stories": "communityStory",
+    "climate-policy-analysis": "policyBrief",
+    "programme-updates": "programmeUpdate",
+    "youth-perspectives": undefined,
+  }[category.slug];
   return (
     <>
       <div className="container">
@@ -57,8 +63,8 @@ export default async function InsightCategoryPage({
       </header>
       <section className="section">
         <div className="container">
-          {hasResearchReport ? (
-            <PublicationFeature />
+          {filter ? (
+            <Publications filter={filter} />
           ) : (
             <div className="card category-empty-state">
               <h2>Nothing published in this category yet</h2>

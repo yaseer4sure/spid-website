@@ -13,7 +13,7 @@ export const publicClient = hasSanityConfig
       projectId: projectId!,
       dataset,
       apiVersion,
-      useCdn: true,
+      useCdn: false,
       perspective: "published",
     })
   : null;

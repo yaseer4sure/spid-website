@@ -1,3 +1,4 @@
+import { Publications, labels } from "@/components/content/Publications";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -9,7 +10,6 @@ import {
 } from "lucide-react";
 import { EditorialImage } from "@/components/content/EditorialImage";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { PublicationFeature } from "@/components/content/PublicationFeature";
 import { insightCategories } from "@/content/insightCategories";
 import { insightVisuals } from "@/content/visuals";
 
@@ -22,7 +22,13 @@ export const metadata: Metadata = {
 
 const insightIcons = [Landmark, MessageCircle, Search, UsersRound, Newspaper];
 
-export default function InsightsPage() {
+export default async function InsightsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}) {
+  const { type } = await searchParams;
+  const filter = type && Object.hasOwn(labels, type) ? type : undefined;
   return (
     <>
       <header className="page-hero">
@@ -69,22 +75,31 @@ export default function InsightsPage() {
           </div>
         </div>
       </section>
-      <section className="section mist">
+      <section id="publications" className="section mist">
         <div className="container">
-          <div className="section-heading">
-            <p className="eyebrow">Featured publication</p>
-            <h2 className="h2">Research grounded in community evidence</h2>
-          </div>
-          <PublicationFeature />
+          <h2 className="h2">Latest insights</h2>
+          <nav
+            className="publication-filters"
+            aria-label="Filter by publication type"
+          >
+            {Object.entries({ all: "All", ...labels }).map(([key, label]) => (
+              <Link
+                key={key}
+                aria-current={(filter || "all") === key ? "page" : undefined}
+                href={
+                  (key === "all" ? "/insights" : "/insights?type=" + key) +
+                  "#publications"
+                }
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <Publications filter={filter} />
         </div>
       </section>
       <section className="section">
-        <div className="container cta-panel">
-          <h2 className="h2">Read Our Latest Insights</h2>
-          <p>
-            Approved publications will appear here as SPiD&apos;s evidence and
-            learning are released.
-          </p>
+        <div className="container">
           <ButtonLink href="/our-work" variant="secondary">
             Explore Our Work
           </ButtonLink>

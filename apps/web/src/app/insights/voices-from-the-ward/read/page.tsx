@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: `Read ${voicesFromTheWard.title}`,
   // Keep the embedded reader out of search results so the canonical landing
   // page remains the single indexed publication URL. Links may be followed.
+  alternates: { canonical: voicesFromTheWard.landingPath },
   robots: { index: false, follow: true },
 };
 

@@ -1054,3 +1054,54 @@
     animation: none;
   }
 }
+
+.cms-photo {
+  margin: 1.5rem 0;
+}
+.cms-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 36rem;
+  object-fit: contain;
+}
+.cms-photo figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.publication-list {
+  display: grid;
+  gap: 2rem;
+}
+.publication-entry {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.publication-entry figure {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.publication-entry div {
+  flex: 3 1 20rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.publication-entry .button {
+  margin-top: 1rem;
+}
+.publication-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+.publication-filters a {
+  padding: 0.6rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+}
+.publication-filters [aria-current] {
+  background: var(--forest, #123e32);
+  color: white;
+}
