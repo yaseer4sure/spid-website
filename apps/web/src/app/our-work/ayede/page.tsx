@@ -1,3 +1,4 @@
+import { Publications } from "@/components/content/Publications";
 import type { Metadata } from "next";
 import {
   ClipboardCheck,
@@ -128,6 +129,11 @@ export default async function AyedePage() {
               );
             })}
           </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <Publications programme="ayede" />
         </div>
       </section>
       <section className="section">

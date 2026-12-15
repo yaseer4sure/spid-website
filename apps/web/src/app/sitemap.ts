@@ -1,10 +1,13 @@
+import { publicClient } from "@/sanity/client";
+import { PUBLICATIONS_QUERY } from "@/sanity/queries";
 import type { MetadataRoute } from "next";
 import {
   voicesFromTheWard,
   voicesFromTheWardIsApproved,
 } from "@/content/research/voicesFromTheWard";
 import { insightCategories } from "@/content/insightCategories";
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (
     process.env.NEXT_PUBLIC_SITE_URL || "https://spidclimateresilience.org"
   ).replace(/\/+$/, "");
@@ -25,9 +28,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...insightCategories.map(({ slug }) => `/insights/category/${slug}`),
   );
   if (voicesFromTheWardIsApproved) paths.push(voicesFromTheWard.landingPath);
-  return paths.map((path) => ({
+  const publications = await publicClient?.fetch(
+    PUBLICATIONS_QUERY,
+    { includeDrafts: false },
+    { cache: "no-store" },
+  );
+  for (const item of publications ?? [])
+    if (item.slug && !item.noIndex) paths.push("/insights/" + item.slug);
+  return Array.from(new Set(paths)).map((path) => ({
     url: `${base}${path}`,
-    lastModified: new Date("2026-08-22"),
     changeFrequency: path === "" ? "weekly" : "monthly",
     priority: path === "" ? 1 : 0.8,
   }));

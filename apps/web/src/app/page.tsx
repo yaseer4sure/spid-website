@@ -1,3 +1,4 @@
+import { Publications } from "@/components/content/Publications";
 import {
   GraduationCap,
   Handshake,
@@ -12,7 +13,6 @@ import {
 import { ProgrammeCard } from "@/components/content/Cards";
 import { EditorialImage } from "@/components/content/EditorialImage";
 import { PartnerLogoGrid } from "@/components/content/PartnerLogoGrid";
-import { PublicationFeature } from "@/components/content/PublicationFeature";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { getHome } from "@/sanity/content";
 
@@ -163,7 +163,7 @@ export default async function HomePage() {
               locally led climate action.
             </p>
           </div>
-          <PublicationFeature compact />
+          <Publications home selected={home.featuredInsight?.slug} />
         </div>
       </section>
       <section className="section mist">

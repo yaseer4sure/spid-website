@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { draftMode } from "next/headers";
 import { approvedSocialLinks, normaliseSocialLinks } from "@/content/social";
 import { mergeApprovedPartners } from "@/content/partners";
@@ -18,6 +19,7 @@ import {
   CORE_PAGE_QUERY,
   HOME_PAGE_QUERY,
   INSIGHT_BY_SLUG_QUERY,
+  PUBLICATIONS_QUERY,
   PUBLIC_PARTNERS_QUERY,
   PROGRAMME_BY_SLUG_QUERY,
   SITE_SETTINGS_QUERY,
@@ -27,7 +29,7 @@ import type {
   CONTACT_SETTINGS_QUERYResult,
   CORE_PAGE_QUERYResult,
   HOME_PAGE_QUERYResult,
-  INSIGHT_BY_SLUG_QUERYResult,
+  PUBLICATIONS_QUERYResult,
   PUBLIC_PARTNERS_QUERYResult,
   PROGRAMME_BY_SLUG_QUERYResult,
   SITE_SETTINGS_QUERYResult,
@@ -142,20 +144,6 @@ function publicProgramme(
   };
 }
 
-function publicInsight(
-  value: INSIGHT_BY_SLUG_QUERYResult,
-): PublicInsight | null {
-  if (!value) return null;
-  return {
-    ...value,
-    seo: value.seo ? { noIndex: value.seo.noIndex ?? undefined } : undefined,
-    relatedProgrammes: value.relatedProgrammes?.map((programme) => ({
-      ...programme,
-      acronym: programme.acronym ?? undefined,
-    })),
-  };
-}
-
 async function clientForRequest(stega = true) {
   const includeDrafts = (await draftMode()).isEnabled;
   if (!includeDrafts) return { client: publicClient, includeDrafts };
@@ -169,8 +157,13 @@ async function clientForRequest(stega = true) {
 export async function getHome(): Promise<PublicHome> {
   const { client, includeDrafts } = await clientForRequest();
   const home = client
-    ? publicHome(await client.fetch(HOME_PAGE_QUERY, { includeDrafts })) ||
-      fallbackHome
+    ? publicHome(
+        await client.fetch(
+          HOME_PAGE_QUERY,
+          { includeDrafts },
+          { cache: "no-store" },
+        ),
+      ) || fallbackHome
     : fallbackHome;
   return { ...home, partners: mergeApprovedPartners(home.partners) };
 }
@@ -210,11 +203,13 @@ export async function getSiteSettings() {
 }
 
 export async function getAboutContent() {
-  const { client, includeDrafts } = await clientForRequest();
+  const { client, includeDrafts } = await clientForRequest(false);
   if (!client) return null;
-  return (await client.fetch(ABOUT_PAGE_QUERY, {
-    includeDrafts,
-  })) as ABOUT_PAGE_QUERYResult;
+  return (await client.fetch(
+    ABOUT_PAGE_QUERY,
+    { includeDrafts },
+    { cache: "no-store" },
+  )) as ABOUT_PAGE_QUERYResult;
 }
 
 export async function getCorePage(pageKey: string) {
@@ -264,24 +259,41 @@ export async function getProgramme(
   );
   return programme || (slug === "cpi4cg" ? fallbackProgramme : null);
 }
-export async function getInsight(slug: string): Promise<PublicInsight | null> {
-  return getInsightWithStega(slug, true);
-}
+export const getPublications = cache(
+  async (): Promise<PUBLICATIONS_QUERYResult | null> => {
+    const { client, includeDrafts } = await clientForRequest(false);
+    if (!client) return null;
+    return client.fetch(
+      PUBLICATIONS_QUERY,
+      { includeDrafts },
+      { cache: "no-store" },
+    );
+  },
+);
 
-export async function getInsightMetadata(
-  slug: string,
-): Promise<PublicInsight | null> {
-  return getInsightWithStega(slug, false);
-}
-
-async function getInsightWithStega(
-  slug: string,
-  stega: boolean,
-): Promise<PublicInsight | null> {
-  const { client, includeDrafts } = await clientForRequest(stega);
-  if (!client) return slug === fallbackInsight.slug ? fallbackInsight : null;
-  const insight = publicInsight(
-    await client.fetch(INSIGHT_BY_SLUG_QUERY, { slug, includeDrafts }),
+export const getInsight = cache(async (slug: string) => {
+  const { client, includeDrafts } = await clientForRequest(false);
+  if (slug === fallbackInsight.slug)
+    return {
+      ...fallbackInsight,
+      featuredImage: null,
+      pdf: null,
+      relatedProgrammes: [],
+      seo: {
+        noIndex: true,
+        noFollow: true,
+        socialTitle: null,
+        socialDescription: null,
+        metaTitle: null,
+        metaDescription: null,
+        canonicalUrl: null,
+        openGraphImage: null,
+      },
+    };
+  if (!client) return null;
+  return client.fetch(
+    INSIGHT_BY_SLUG_QUERY,
+    { slug, includeDrafts },
+    { cache: "no-store" },
   );
-  return insight || (slug === fallbackInsight.slug ? fallbackInsight : null);
-}
+});

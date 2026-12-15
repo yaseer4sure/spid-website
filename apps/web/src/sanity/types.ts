@@ -710,7 +710,7 @@ export type AllSanitySchemaTypes = Testimonial | Theme | Slug | ImpactMetric | R
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: src/sanity/queries.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_id == "homepage"][0]{  headline,subheadline,valueProposition,workPillars[]{title,description},values[]{title,description},primaryAction{label,href,style},secondaryAction{label,href,style},  "featuredProgrammes":(featuredProgrammes[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && status != "draftDevelopment"]{_id,title,acronym,"slug":slug.current,summary,status},  "featuredInsight":([featuredInsight->])[($includeDrafts == true || !(_id in path("drafts.**")))][0]{_id,title,"slug":slug.current,summary,contentType,publishedAt,seo{noIndex}},  "impactMetrics":(impactMetrics[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && isPublic == true && verificationStatus == "verified"]{_id,numericValue,displayValueOverride,label,publicContext},  "partners":(partners[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && isPublic == true && approvalStatus == "approved" && relationshipStatus in ["active", "completed"] && featured == true && defined(logo.asset)]{_id,name,partnerType,summary,relationshipSummary,website,featured,displayOrder,"logoUrl":logo.asset->url}}
+// Query: *[_id == "homepage"][0]{  headline,subheadline,valueProposition,workPillars[]{title,description},values[]{title,description},primaryAction{label,href,style},secondaryAction{label,href,style},  "featuredProgrammes":(featuredProgrammes[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && status != "draftDevelopment" && slug.current != "iicare"]{_id,title,acronym,"slug":slug.current,summary,status},  "featuredInsight":([featuredInsight->])[($includeDrafts == true || !(_id in path("drafts.**")))][0]{_id,title,"slug":slug.current,summary,contentType,publishedAt,seo{noIndex}},  "impactMetrics":(impactMetrics[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && isPublic == true && verificationStatus == "verified"]{_id,numericValue,displayValueOverride,label,publicContext},  "partners":(partners[]->)[($includeDrafts == true || !(_id in path("drafts.**"))) && isPublic == true && approvalStatus == "approved" && relationshipStatus in ["active", "completed"] && featured == true && defined(logo.asset)]{_id,name,partnerType,summary,relationshipSummary,website,featured,displayOrder,"logoUrl":logo.asset->url}}
 export type HOME_PAGE_QUERYResult = {
   headline: null;
   subheadline: null;
@@ -898,7 +898,7 @@ export type SITE_SETTINGS_QUERYResult = {
   } | null;
 };
 // Variable: ABOUT_PAGE_QUERY
-// Query: {  "page":*[_type == "page" && pageKey == "about" && ($includeDrafts == true || !(_id in path("drafts.**")))][0]{    title,summary,eyebrow,introductionParagraphs,vision,mission,whyParagraphs,theoryOfChange,    approaches[]{title,description},frameworks  },  "people":*[_type == "person" && isPublic == true && ($includeDrafts == true || !(_id in path("drafts.**")))] | order(displayOrder asc, fullName asc){    _id,fullName,roleTitle,personType,"portraitUrl":portrait.asset->url  }}
+// Query: {  "page":*[_type == "page" && pageKey == "about" && ($includeDrafts == true || !(_id in path("drafts.**")))][0]{    title,summary,eyebrow,introductionParagraphs,vision,mission,whyParagraphs,theoryOfChange,    approaches[]{title,description},frameworks  },  "people":*[_type == "person" && isPublic == true && ($includeDrafts == true || !(_id in path("drafts.**")))] | order(displayOrder asc, fullName asc){    _id,fullName,roleTitle,personType,shortBiography,"biography":biography[_type=="block" || (_type=="spidImage" && usageStatus in ["approved","approvedWithCredit"] && (defined(alt)||isDecorative==true) && (usageStatus!="approvedWithCredit" || defined(credit)))]{_key,_type,_type=="block"=>{style,children,markDefs,listItem,level},_type=="spidImage"=>{alt,caption,credit,isDecorative,usageStatus,"url":asset->url}},"portrait":([portrait])[usageStatus in ["approved","approvedWithCredit"] && (usageStatus!="approvedWithCredit" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,"url":asset->url}  }}
 export type ABOUT_PAGE_QUERYResult = {
   page: {
     title: string;
@@ -920,7 +920,42 @@ export type ABOUT_PAGE_QUERYResult = {
     fullName: string;
     roleTitle: string | null;
     personType: Array<string>;
-    portraitUrl: string | null;
+    shortBiography: string | null;
+    biography: Array<{
+      _key: string;
+      _type: "block";
+      style: "blockquote" | "h2" | "h3" | "h4" | "normal" | null;
+      children: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }> | null;
+      markDefs: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }> | null;
+      listItem: "bullet" | "number" | null;
+      level: number | null;
+    } | {
+      _key: string;
+      _type: "spidImage";
+      alt: string | null;
+      caption: string | null;
+      credit: string | null;
+      isDecorative: boolean | null;
+      usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+      url: string | null;
+    }> | null;
+    portrait: {
+      alt: string | null;
+      caption: string | null;
+      credit: string | null;
+      isDecorative: boolean | null;
+      usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+      url: string | null;
+    } | null;
   }>;
 };
 // Variable: CORE_PAGE_QUERY
@@ -1017,7 +1052,7 @@ export type PROGRAMME_BY_SLUG_QUERYResult = {
   }> | null;
 } | null;
 // Variable: INSIGHT_BY_SLUG_QUERY
-// Query: *[_type=="insight"&&slug.current==$slug&&($includeDrafts==true||!(_id in path("drafts.**")))][0]{  _id,title,"slug":slug.current,summary,contentType,publishedAt,organisationAuthor,body,seo,  "relatedProgrammes":(relatedProgrammes[]->)[($includeDrafts==true||!(_id in path("drafts.**")))&&status!="draftDevelopment"]{_id,title,acronym,"slug":slug.current,summary,status}}
+// Query: *[_type=="insight" && defined(slug.current) && defined(title) && (contentType!="communityStory" || consentConfirmed==true) && ($includeDrafts==true || !(_id in path("drafts.**"))) && slug.current==$slug][0]{_id,title,"slug":slug.current,summary,contentType,publishedAt,organisationAuthor,"body":body[_type=="block" || (_type=="spidImage" && usageStatus in ["approved","approvedWithCredit"] && (defined(alt)||isDecorative==true) && (usageStatus!="approvedWithCredit" || defined(credit)))]{_key,_type,_type=="block"=>{style,children,markDefs,listItem,level},_type=="spidImage"=>{alt,caption,credit,isDecorative,usageStatus,"url":asset->url}},"featuredImage":([featuredImage])[usageStatus in ["approved","approvedWithCredit"] && (usageStatus!="approvedWithCredit" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,"url":asset->url},seo{metaTitle,metaDescription,socialTitle,socialDescription,canonicalUrl,noIndex,noFollow,"openGraphImage":([openGraphImage])[usageStatus in ["approved","approvedWithCredit"] && (usageStatus!="approvedWithCredit" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,"url":asset->url}},"pdf":([primaryResource->])[_type=="resource" && isPublic==true && !(_id in path("drafts.**")) && file.asset->mimeType=="application/pdf"][0].file.asset->url,"relatedProgrammes":(relatedProgrammes[]->)[_type=="programme" && slug.current in ["ayede","cpi4cg"] && status!="draftDevelopment" && !(_id in path("drafts.**"))]{title,"slug":slug.current}}
 export type INSIGHT_BY_SLUG_QUERYResult = {
   _id: string;
   title: string;
@@ -1026,42 +1061,99 @@ export type INSIGHT_BY_SLUG_QUERYResult = {
   contentType: "blog" | "communityStory" | "policyBrief" | "pressRelease" | "programmeUpdate" | "research";
   publishedAt: string;
   organisationAuthor: string;
-  body: PortableText;
-  seo: Seo | null;
+  body: Array<{
+    _key: string;
+    _type: "block";
+    style: "blockquote" | "h2" | "h3" | "h4" | "normal" | null;
+    children: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }> | null;
+    markDefs: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }> | null;
+    listItem: "bullet" | "number" | null;
+    level: number | null;
+  } | {
+    _key: string;
+    _type: "spidImage";
+    alt: string | null;
+    caption: string | null;
+    credit: string | null;
+    isDecorative: boolean | null;
+    usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+    url: string | null;
+  }>;
+  featuredImage: {
+    alt: string | null;
+    caption: string | null;
+    credit: string | null;
+    isDecorative: boolean | null;
+    usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+    url: string | null;
+  } | null;
+  seo: {
+    metaTitle: string | null;
+    metaDescription: string | null;
+    socialTitle: string | null;
+    socialDescription: string | null;
+    canonicalUrl: string | null;
+    noIndex: boolean | null;
+    noFollow: boolean | null;
+    openGraphImage: {
+      alt: string | null;
+      caption: string | null;
+      credit: string | null;
+      isDecorative: boolean | null;
+      usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+      url: string | null;
+    } | null;
+  } | null;
+  pdf: string | null;
   relatedProgrammes: Array<{
-    _id: string;
     title: string;
-    acronym: string | null;
     slug: string;
-    summary: string;
-    status: "active" | "archived" | "completed" | "draftDevelopment" | "paused" | "pilot" | "upcoming";
   }> | null;
 } | null;
-// Variable: SITEMAP_QUERY
-// Query: {  "programmes":*[_type=="programme"&&!(_id in path("drafts.**"))&&status!="draftDevelopment"]{"slug":slug.current,_updatedAt},  "insights":*[_type=="insight"&&!(_id in path("drafts.**"))&&seo.noIndex!=true]{"slug":slug.current,_updatedAt}}
-export type SITEMAP_QUERYResult = {
-  programmes: Array<{
-    slug: string;
-    _updatedAt: string;
-  }>;
-  insights: Array<{
-    slug: string;
-    _updatedAt: string;
-  }>;
-};
+// Variable: PUBLICATIONS_QUERY
+// Query: *[_type=="insight" && defined(slug.current) && defined(title) && (contentType!="communityStory" || consentConfirmed==true) && ($includeDrafts==true || !(_id in path("drafts.**"))) && slug.current!="participatory-climate-governance-local-evidence"] | order(publishedAt desc,_id asc){_id,title,"slug":slug.current,summary,contentType,publishedAt,featured,_updatedAt,"noIndex":seo.noIndex,"image":([featuredImage])[usageStatus in ["approved","approvedWithCredit"] && (usageStatus!="approvedWithCredit" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,"url":asset->url},"programmes":(relatedProgrammes[]->)[_type=="programme" && status!="draftDevelopment" && slug.current in ["ayede","cpi4cg"]].slug.current}
+export type PUBLICATIONS_QUERYResult = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  contentType: "blog" | "communityStory" | "policyBrief" | "pressRelease" | "programmeUpdate" | "research";
+  publishedAt: string;
+  featured: boolean | null;
+  _updatedAt: string;
+  noIndex: boolean | null;
+  image: {
+    alt: string | null;
+    caption: string | null;
+    credit: string | null;
+    isDecorative: boolean | null;
+    usageStatus: "approved" | "approvedWithCredit" | "internalOnly" | "pendingApproval" | "restricted";
+    url: string | null;
+  } | null;
+  programmes: Array<string> | null;
+}>;
 
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "*[_id == \"homepage\"][0]{\n  headline,subheadline,valueProposition,workPillars[]{title,description},values[]{title,description},primaryAction{label,href,style},secondaryAction{label,href,style},\n  \"featuredProgrammes\":(featuredProgrammes[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && status != \"draftDevelopment\"]{_id,title,acronym,\"slug\":slug.current,summary,status},\n  \"featuredInsight\":([featuredInsight->])[($includeDrafts == true || !(_id in path(\"drafts.**\")))][0]{_id,title,\"slug\":slug.current,summary,contentType,publishedAt,seo{noIndex}},\n  \"impactMetrics\":(impactMetrics[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && isPublic == true && verificationStatus == \"verified\"]{_id,numericValue,displayValueOverride,label,publicContext},\n  \"partners\":(partners[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && isPublic == true && approvalStatus == \"approved\" && relationshipStatus in [\"active\", \"completed\"] && featured == true && defined(logo.asset)]{_id,name,partnerType,summary,relationshipSummary,website,featured,displayOrder,\"logoUrl\":logo.asset->url}\n}": HOME_PAGE_QUERYResult;
+    "*[_id == \"homepage\"][0]{\n  headline,subheadline,valueProposition,workPillars[]{title,description},values[]{title,description},primaryAction{label,href,style},secondaryAction{label,href,style},\n  \"featuredProgrammes\":(featuredProgrammes[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && status != \"draftDevelopment\" && slug.current != \"iicare\"]{_id,title,acronym,\"slug\":slug.current,summary,status},\n  \"featuredInsight\":([featuredInsight->])[($includeDrafts == true || !(_id in path(\"drafts.**\")))][0]{_id,title,\"slug\":slug.current,summary,contentType,publishedAt,seo{noIndex}},\n  \"impactMetrics\":(impactMetrics[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && isPublic == true && verificationStatus == \"verified\"]{_id,numericValue,displayValueOverride,label,publicContext},\n  \"partners\":(partners[]->)[($includeDrafts == true || !(_id in path(\"drafts.**\"))) && isPublic == true && approvalStatus == \"approved\" && relationshipStatus in [\"active\", \"completed\"] && featured == true && defined(logo.asset)]{_id,name,partnerType,summary,relationshipSummary,website,featured,displayOrder,\"logoUrl\":logo.asset->url}\n}": HOME_PAGE_QUERYResult;
     "{\n  \"settings\":*[_id == \"siteSettings\"][0]{socialLinks[]{platform,url},officeAddress},\n  \"navigation\":*[_id == \"mainNavigation\"][0]{items[]{label,href,visible},primaryAction{label,href,style}},\n  \"footer\":*[_id == \"siteFooter\"][0]{positioningStatement,copyrightText}\n}": SITE_SETTINGS_QUERYResult;
-    "{\n  \"page\":*[_type == \"page\" && pageKey == \"about\" && ($includeDrafts == true || !(_id in path(\"drafts.**\")))][0]{\n    title,summary,eyebrow,introductionParagraphs,vision,mission,whyParagraphs,theoryOfChange,\n    approaches[]{title,description},frameworks\n  },\n  \"people\":*[_type == \"person\" && isPublic == true && ($includeDrafts == true || !(_id in path(\"drafts.**\")))] | order(displayOrder asc, fullName asc){\n    _id,fullName,roleTitle,personType,\"portraitUrl\":portrait.asset->url\n  }\n}": ABOUT_PAGE_QUERYResult;
+    "{\n  \"page\":*[_type == \"page\" && pageKey == \"about\" && ($includeDrafts == true || !(_id in path(\"drafts.**\")))][0]{\n    title,summary,eyebrow,introductionParagraphs,vision,mission,whyParagraphs,theoryOfChange,\n    approaches[]{title,description},frameworks\n  },\n  \"people\":*[_type == \"person\" && isPublic == true && ($includeDrafts == true || !(_id in path(\"drafts.**\")))] | order(displayOrder asc, fullName asc){\n    _id,fullName,roleTitle,personType,shortBiography,\"biography\":biography[_type==\"block\" || (_type==\"spidImage\" && usageStatus in [\"approved\",\"approvedWithCredit\"] && (defined(alt)||isDecorative==true) && (usageStatus!=\"approvedWithCredit\" || defined(credit)))]{_key,_type,_type==\"block\"=>{style,children,markDefs,listItem,level},_type==\"spidImage\"=>{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url}},\"portrait\":([portrait])[usageStatus in [\"approved\",\"approvedWithCredit\"] && (usageStatus!=\"approvedWithCredit\" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url}\n  }\n}": ABOUT_PAGE_QUERYResult;
     "*[_type == \"page\" && pageKey == $pageKey && ($includeDrafts == true || !(_id in path(\"drafts.**\")))][0]{\n  title,summary,eyebrow,introductionParagraphs,listItems\n}": CORE_PAGE_QUERYResult;
     "*[_id == \"contactSettings\"][0]{\n  pageHeading,pageIntroduction,locationStatement,successHeading,successMessage,failureMessage\n}": CONTACT_SETTINGS_QUERYResult;
     "*[\n  _type == \"partner\" &&\n  ($includeDrafts == true || !(_id in path(\"drafts.**\"))) &&\n  isPublic == true &&\n  approvalStatus == \"approved\" &&\n  relationshipStatus in [\"active\", \"completed\"] &&\n  defined(logo.asset)\n] | order(displayOrder asc, name asc){\n  _id,name,partnerType,summary,relationshipSummary,website,featured,displayOrder,\n  \"logoUrl\":logo.asset->url\n}": PUBLIC_PARTNERS_QUERYResult;
     "*[_type==\"programme\"&&slug.current==$slug&&($includeDrafts==true||!(_id in path(\"drafts.**\")))&&status!=\"draftDevelopment\"][0]{\n  _id,title,acronym,\"slug\":slug.current,summary,status,tagline,\"overviewText\":overview[_type == \"block\"].children[].text,\"whyItMattersText\":whyItMatters[_type == \"block\"].children[].text,locations,methodologySteps,milestones,expectedOutcomes,frameworkAlignments,primaryAction,\n  \"impactMetrics\":(impactMetrics[]->)[($includeDrafts==true||!(_id in path(\"drafts.**\")))&&isPublic==true&&verificationStatus==\"verified\"]{_id,numericValue,displayValueOverride,label,publicContext},\n  \"relatedInsights\":(relatedInsights[]->)[($includeDrafts==true||!(_id in path(\"drafts.**\")))]{_id,title,\"slug\":slug.current,summary,contentType,publishedAt,seo{noIndex}}\n}": PROGRAMME_BY_SLUG_QUERYResult;
-    "*[_type==\"insight\"&&slug.current==$slug&&($includeDrafts==true||!(_id in path(\"drafts.**\")))][0]{\n  _id,title,\"slug\":slug.current,summary,contentType,publishedAt,organisationAuthor,body,seo,\n  \"relatedProgrammes\":(relatedProgrammes[]->)[($includeDrafts==true||!(_id in path(\"drafts.**\")))&&status!=\"draftDevelopment\"]{_id,title,acronym,\"slug\":slug.current,summary,status}\n}": INSIGHT_BY_SLUG_QUERYResult;
-    "{\n  \"programmes\":*[_type==\"programme\"&&!(_id in path(\"drafts.**\"))&&status!=\"draftDevelopment\"]{\"slug\":slug.current,_updatedAt},\n  \"insights\":*[_type==\"insight\"&&!(_id in path(\"drafts.**\"))&&seo.noIndex!=true]{\"slug\":slug.current,_updatedAt}\n}": SITEMAP_QUERYResult;
+    "*[_type==\"insight\" && defined(slug.current) && defined(title) && (contentType!=\"communityStory\" || consentConfirmed==true) && ($includeDrafts==true || !(_id in path(\"drafts.**\"))) && slug.current==$slug][0]{\n_id,title,\"slug\":slug.current,summary,contentType,publishedAt,organisationAuthor,\"body\":body[_type==\"block\" || (_type==\"spidImage\" && usageStatus in [\"approved\",\"approvedWithCredit\"] && (defined(alt)||isDecorative==true) && (usageStatus!=\"approvedWithCredit\" || defined(credit)))]{_key,_type,_type==\"block\"=>{style,children,markDefs,listItem,level},_type==\"spidImage\"=>{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url}},\n\"featuredImage\":([featuredImage])[usageStatus in [\"approved\",\"approvedWithCredit\"] && (usageStatus!=\"approvedWithCredit\" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url},seo{metaTitle,metaDescription,socialTitle,socialDescription,canonicalUrl,noIndex,noFollow,\"openGraphImage\":([openGraphImage])[usageStatus in [\"approved\",\"approvedWithCredit\"] && (usageStatus!=\"approvedWithCredit\" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url}},\n\"pdf\":([primaryResource->])[_type==\"resource\" && isPublic==true && !(_id in path(\"drafts.**\")) && file.asset->mimeType==\"application/pdf\"][0].file.asset->url,\n\"relatedProgrammes\":(relatedProgrammes[]->)[_type==\"programme\" && slug.current in [\"ayede\",\"cpi4cg\"] && status!=\"draftDevelopment\" && !(_id in path(\"drafts.**\"))]{title,\"slug\":slug.current}\n}": INSIGHT_BY_SLUG_QUERYResult;
+    "*[_type==\"insight\" && defined(slug.current) && defined(title) && (contentType!=\"communityStory\" || consentConfirmed==true) && ($includeDrafts==true || !(_id in path(\"drafts.**\"))) && slug.current!=\"participatory-climate-governance-local-evidence\"] | order(publishedAt desc,_id asc){\n_id,title,\"slug\":slug.current,summary,contentType,publishedAt,featured,_updatedAt,\"noIndex\":seo.noIndex,\"image\":([featuredImage])[usageStatus in [\"approved\",\"approvedWithCredit\"] && (usageStatus!=\"approvedWithCredit\" || defined(credit)) && (defined(alt)||isDecorative==true)][0]{alt,caption,credit,isDecorative,usageStatus,\"url\":asset->url},\n\"programmes\":(relatedProgrammes[]->)[_type==\"programme\" && status!=\"draftDevelopment\" && slug.current in [\"ayede\",\"cpi4cg\"]].slug.current\n}": PUBLICATIONS_QUERYResult;
   }
 }

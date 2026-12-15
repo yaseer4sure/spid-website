@@ -1,3 +1,4 @@
+import { approvedImage, RichText } from "@/components/content/CmsContent";
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
@@ -36,13 +37,13 @@ const approachIcons = [Search, GraduationCap, Sprout, Landmark] as const;
 function PersonPortrait({
   name,
   group,
-  portraitUrl,
+  photo,
 }: {
   name: string;
   group: "team" | "Advisory Board";
-  portraitUrl?: string | null;
+  photo?: ReturnType<typeof approvedImage>;
 }) {
-  const portrait = portraitUrl || personPortraits[name];
+  const portrait = photo === undefined ? personPortraits[name] : photo?.url;
 
   if (!portrait) {
     return (
@@ -56,7 +57,7 @@ function PersonPortrait({
     <span className="person-portrait">
       <Image
         src={portrait}
-        alt={`${name}, SPiD ${group} member`}
+        alt={photo?.alt ?? `${name}, SPiD ${group} member`}
         fill
         sizes="(min-width: 1024px) 9rem, (min-width: 640px) 8rem, 7rem"
       />
@@ -95,19 +96,32 @@ export default async function AboutPage() {
   const cmsAdvisers =
     cms?.people?.filter((person) => person.personType.includes("adviser")) ||
     [];
-  const teamMembers = cmsTeam.length
-    ? cmsTeam.map((person) => ({
-        name: person.fullName,
-        role: person.roleTitle || "Team member",
-        portraitUrl: person.portraitUrl,
-      }))
-    : team.map(([name, role]) => ({ name, role, portraitUrl: null }));
-  const advisers = cmsAdvisers.length
-    ? cmsAdvisers.map((person) => ({
-        name: person.fullName,
-        portraitUrl: person.portraitUrl,
-      }))
-    : advisoryBoard.map((name) => ({ name, portraitUrl: null }));
+  function profile(person: (typeof cmsTeam)[number]) {
+    return {
+      name: person.fullName,
+      role:
+        person.roleTitle ||
+        (person.personType.includes("adviser")
+          ? "Advisory Board"
+          : "Team member"),
+      photo: approvedImage(person.portrait),
+      bio: person.biography,
+      short: person.shortBiography,
+    };
+  }
+  const local = (name: string, role: string) => ({
+    name,
+    role,
+    photo: undefined,
+    bio: null,
+    short: null,
+  });
+  const teamMembers = cms
+    ? cmsTeam.map(profile)
+    : team.map(([name, role]) => local(name, role));
+  const advisers = cms
+    ? cmsAdvisers.map(profile)
+    : advisoryBoard.map((name) => local(name, "Advisory Board"));
   return (
     <>
       <header className="page-hero">
@@ -231,15 +245,14 @@ export default async function AboutPage() {
             </p>
           </div>
           <div className="people-grid">
-            {teamMembers.map(({ name, role, portraitUrl }) => (
+            {teamMembers.map(({ name, role, photo, bio, short }) => (
               <article className="card person-card" key={name}>
-                <PersonPortrait
-                  name={name}
-                  group="team"
-                  portraitUrl={portraitUrl}
-                />
+                <PersonPortrait name={name} group="team" photo={photo} />
                 <h3>{name}</h3>
                 <p>{role}</p>
+                {photo?.credit && <small>{photo.credit}</small>}
+                {short && <p>{short}</p>}
+                <RichText blocks={bio} />
               </article>
             ))}
           </div>
@@ -248,15 +261,18 @@ export default async function AboutPage() {
             <h2 className="h2">Strategic guidance</h2>
           </div>
           <div className="grid-2">
-            {advisers.map(({ name, portraitUrl }) => (
+            {advisers.map(({ name, role, photo, bio, short }) => (
               <article className="card person-card" key={name}>
                 <PersonPortrait
                   name={name}
                   group="Advisory Board"
-                  portraitUrl={portraitUrl}
+                  photo={photo}
                 />
                 <h3>{name}</h3>
-                <p>Advisory Board</p>
+                <p>{role}</p>
+                {photo?.credit && <small>{photo.credit}</small>}
+                {short && <p>{short}</p>}
+                <RichText blocks={bio} />
               </article>
             ))}
           </div>
