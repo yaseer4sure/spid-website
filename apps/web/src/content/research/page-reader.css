@@ -1,0 +1,94 @@
+@media screen {
+  body {
+    padding: 0 0 1rem;
+  }
+  .page {
+    zoom: var(--page-scale, 1);
+    margin: 0 auto 16px;
+  }
+  .reader-controls {
+    position: sticky;
+    left: 0;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    background: #102e4b;
+    margin-bottom: 8px;
+  }
+  .reader-controls :is(button, select),
+  .reader-detail button {
+    font:
+      600 14px/1.2 "Source Sans 3",
+      sans-serif;
+    min-height: 40px;
+    background: white;
+    color: #102e4b;
+    border: 1px solid #c3d7e0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .reader-controls :focus-visible,
+  .reader-detail :focus-visible,
+  .page [role="button"]:focus-visible {
+    outline: 3px solid #e8a100;
+    outline-offset: 2px;
+  }
+  .toc-row[role="button"] {
+    cursor: pointer;
+  }
+  .toc-row[role="button"]:hover {
+    text-decoration: underline;
+  }
+  .reader-target {
+    cursor: zoom-in;
+  }
+  .reader-target:hover {
+    outline: 2px solid #168160;
+  }
+  .reader-detail {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    border-radius: 10px;
+    background: white;
+    width: min(96vw, 1100px);
+    max-width: 96vw;
+    max-height: 94dvh;
+    padding: 12px;
+    color: var(--ink);
+  }
+  .reader-detail::backdrop {
+    background: rgba(5, 26, 44, 0.84);
+  }
+  .reader-detail button {
+    display: block;
+    margin: 0 0 8px auto;
+  }
+  .reader-detail > div {
+    overflow: auto;
+    max-height: calc(94dvh - 80px);
+  }
+  .reader-detail :is(.chart, .tbl) {
+    display: table;
+    width: 100%;
+    min-width: 760px;
+    max-width: none;
+    height: auto;
+  }
+  .reader-detail .chart {
+    display: block;
+  }
+}
+@media print {
+  .reader-controls,
+  .reader-detail {
+    display: none;
+  }
+}

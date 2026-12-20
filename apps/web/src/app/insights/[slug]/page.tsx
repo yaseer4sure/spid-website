@@ -1,4 +1,4 @@
-import { hasEdition } from "@/content/research/editions";
+import { getEdition, downloadLabel } from "@/content/research/editions";
 import {
   Figure,
   RichText,
@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function InsightPage({ params }: Props) {
   const insight = await getInsight((await params).slug);
   if (!insight) notFound();
+  const edition = getEdition(insight.slug, insight.pdf);
   return (
     <>
       <div className="container">
@@ -85,9 +86,9 @@ export default async function InsightPage({ params }: Props) {
         <div className="container prose">
           <Figure image={insight.featuredImage} />
           <RichText blocks={insight.body} />
-          {hasEdition(insight.slug, insight.pdf) && (
+          {edition && (
             <ButtonLink href={"/insights/" + insight.slug + "/read"}>
-              Read online
+              {edition.readLabel}
             </ButtonLink>
           )}
           {insight.pdf && (
@@ -101,7 +102,7 @@ export default async function InsightPage({ params }: Props) {
                   ".pdf"
                 }
               >
-                Download PDF
+                {downloadLabel(insight.slug)}
               </a>
             </p>
           )}
