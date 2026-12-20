@@ -25,3 +25,17 @@ For future editions add a reviewed entry keyed by slug and PDF asset digest in e
 ## Release and rollback
 
 Review the feature branch and preview first. After owner approval merge the reviewed commit and verify the Web deployment on the official domain, including the reader response headers, download, About, sitemap, anonymous Draft Mode rejection and IICARE 404. No Studio schema deployment is required. For rollback use Vercel → Web project → Deployments → previous known-good production deployment → Instant Rollback, then revert the change through a reviewed PR. No data rollback or DNS change is needed.
+
+## Youth Climate Skills Needs Assessment Report 2026
+
+The Insight at /insights/youth-climate-skills-needs-assessment-2026 stays indexable under its CMS SEO settings. Its primary Resource is a research summary poster. The full report is the HTML edition at /read relative to the landing page. The landing page and reader use the same approved public PDF identity. Changing that asset disables the reader pending review. Making the Resource private removes its download from the website but cannot revoke copies already downloaded or public CDN URLs.
+
+The source in apps/web/src/content/research/youth-climate-skills.html is the unedited, self-contained A4 document. It has no scripts or external dependencies. The server adds page-reader.css and page-reader.js only to the sandboxed response. The controls support the contents list, page jumps, fit width, magnification and opening charts and tables by touch, Enter or Space. Escape closes an enlarged view. At high zoom, pan within the frame or enlarged figure. Print retains the original page layout. The frame has an opaque origin and the document restricts scripts to the hash of the bundled controls. The direct response and wrapper are noindex. The sitemap lists only the landing page.
+
+For ordinary editorial updates, use Studio to edit the existing Insight, approved cover, body, SEO fields and featured status. Select a public native PDF through Primary Resource. Keep this publication's summary separate from the full HTML report. Publish and refresh the landing page. No webhook is required. No new Studio document or data migration is needed.
+
+For another HTML edition today, review the original offline, check asset permissions and links, place it outside public, pair its slug with the approved PDF identity in editions.ts and add an explicit bundled file path in the route. Review the format-specific controls and test desktop and phone layouts before approval. Use the live CMS Playwright flag documented above.
+
+### Proposed future Studio workflow (not implemented)
+
+Use an isolated, cookieless reporting origin and an authenticated ingestion service. Quarantine uploads, reject executable content and external references, validate a fixed supported document format and require editorial approval. Store an immutable reviewed version and digest. Let Studio reference only approved edition IDs, never arbitrary HTML or URLs. Resolve the ID against a server-controlled manifest and recheck publication and Resource visibility on each request. Serve only audited viewer scripts with a restrictive CSP, iframe sandbox and noindex headers. Remove access on withdrawal. Unsupported formats or new scripts still require code review.
